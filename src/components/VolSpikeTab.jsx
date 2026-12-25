@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { analyzeVolSpike } from '../utils/ichimoku';
+import { analyzeVolSpike, getCurrentSessionDate } from '../utils/ichimoku';
 import ChartWidget from './ChartWidget';
 import LazyChart from './LazyChart';
 
@@ -109,10 +109,7 @@ export default function VolSpikeTab({ tickersData, toggles }) {
     const results = useMemo(() => {
         const out = [];
         // Bỏ mã không có giao dịch ở phiên hiện tại: nến cuối của chúng thuộc một ngày cũ
-        const currentDate = Object.values(tickersData).reduce((max, d) => {
-            const t = d?.[d.length - 1]?.time ?? '';
-            return t > max ? t : max;
-        }, '');
+        const currentDate = getCurrentSessionDate(tickersData);
         for (const [ticker, data] of Object.entries(tickersData)) {
             if (!data) continue;
             const res = analyzeVolSpike(data, SPIKE_THRESHOLD, MIN_VOLUME);

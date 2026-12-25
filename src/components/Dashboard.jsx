@@ -4,8 +4,10 @@ import ChartWidget from './ChartWidget';
 import VolSpikeTab from './VolSpikeTab';
 import IchimokuIntraday5MTab from './IchimokuIntraday5MTab';
 import { fetchAllStocks } from '../data/mockData';
-import { analyzeBuySignal } from '../utils/ichimoku';
+import { analyzeBuySignal, getCurrentSessionDate, hasSessionVolume } from '../utils/ichimoku';
 import { readStockCache, writeStockCache } from '../utils/stockCache';
+
+const MIN_VOLUME = 500_000; // Tab Ichimoku 129: KL phiên hiện tại phải lớn hơn mức này (cổ phiếu)
 
 export default function Dashboard() {
     const [mainTab, setMainTab] = useState('ichimoku5m'); // mặc định: tab Ichimoku 5 phút
@@ -77,7 +79,10 @@ export default function Dashboard() {
     }, [expandedTicker]);
 
     const boardData = useMemo(() => {
-        return Object.keys(tickersData).map(ticker => {
+        const currentDate = getCurrentSessionDate(tickersData);
+        return Object.keys(tickersData).filter(ticker =>
+            hasSessionVolume(tickersData[ticker], currentDate, MIN_VOLUME)
+        ).map(ticker => {
             const data = tickersData[ticker];
             const analysis = analyzeBuySignal(data);
             return { ticker, data, analysis };

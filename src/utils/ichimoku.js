@@ -197,6 +197,20 @@ export function analyzeBuySignal(data) {
     return { ...result, signal: 'BUY', reason: 'Giá nằm sát vùng an toàn (Kijun 129).' };
 }
 
+/** Ngày của phiên hiện tại: ngày nến mới nhất trong toàn bộ các mã. */
+export function getCurrentSessionDate(tickersData) {
+    return Object.values(tickersData).reduce((max, d) => {
+        const t = d?.[d.length - 1]?.time ?? '';
+        return t > max ? t : max;
+    }, '');
+}
+
+/** Mã có giao dịch ở phiên sessionDate với KL > minVolume (nến cuối ở ngày cũ hơn thì không tính). */
+export function hasSessionVolume(data, sessionDate, minVolume) {
+    const last = data[data.length - 1];
+    return last?.time === sessionDate && last.volume > minVolume;
+}
+
 /**
  * Phân tích Vol Spike: phiên hiện tại (nến cuối) có KL >= threshold x MA20 và KL > minVolume hay không.
  * MA20 = trung bình volume của 20 phiên ngay TRƯỚC phiên hiện tại, khớp đường MA20 trên biểu đồ.
